@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Charlotte's Reaction Speed Tester</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #0b1d3a; color: #fff; text-align: center; margin: 0; padding: 20px; }
+    #box { width: 90%; max-width: 500px; height: 250px; margin: 20px auto; border-radius: 15px; display: flex; align-items: center; justify-content: center; font-size: 24px; cursor: pointer; background: #c0392b; user-select: none; }
+    #box.ready { background: #27ae60; }
+    #box.idle { background: #2c3e50; }
+    a { color: #8ecae6; }
+    h1 { color: #ffd166; }
+  </style>
+</head>
+<body>
+  <h1>Charlotte's Reaction Speed Tester</h1>
+  <p>Click the box to start. Wait for green, then click as fast as you can!</p>
+  <div id="box" class="idle">Click to Start</div>
+  <p id="last">Last: --</p>
+  <p id="best">Best: --</p>
+  <p id="rating"></p>
+  <p><a href="scratch.html">Back to scratch page</a> | <a href="index.html">Résumé</a></p>
+
+  <script>
+    const box = document.getElementById("box");
+    let state = "idle", timer, startTime, best = null;
+
+    function rate(ms) {
+      if (ms < 200) return "Lightning fast! ⚡";
+      if (ms < 300) return "Great reflexes! 👍";
+      if (ms < 400) return "Average. 🙂";
+      return "Keep practicing! 🐢";
+    }
+
+    box.addEventListener("click", function () {
+      if (state === "idle") {
+        state = "waiting";
+        box.className = "";
+        box.textContent = "Wait for green...";
+        timer = setTimeout(function () {
+          state = "ready";
+          box.className = "ready";
+          box.textContent = "CLICK NOW!";
+          startTime = Date.now();
+        }, 1000 + Math.random() * 3000);
+      } else if (state === "waiting") {
+        clearTimeout(timer);
+        state = "idle";
+        box.className = "idle";
+        box.textContent = "Too early! Click to try again.";
+      } else if (state === "ready") {
+        const ms = Date.now() - startTime;
+        document.getElementById("last").textContent = "Last: " + ms + " ms";
+        if (best === null || ms < best) best = ms;
+        document.getElementById("best").textContent = "Best: " + best + " ms";
+        document.getElementById("rating").textContent = rate(ms);
+        state = "idle";
+        box.className = "idle";
+        box.textContent = "Click to play again";
+      }
+    });
+  </script>
+</body>
+</html>
